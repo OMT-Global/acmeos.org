@@ -53,7 +53,11 @@ describe("machine-readable payloads", () => {
     const sitemap = readFileSync(join(root, "public", "sitemap.xml"), "utf8");
     const security = readFileSync(join(root, "public", ".well-known/security.txt"), "utf8");
     expect(robots).toContain("Sitemap: https://acmeos.org/sitemap.xml");
-    expect(sitemap).toContain("<urlset");
+    const xml = new DOMParser().parseFromString(sitemap, "application/xml");
+    expect(xml.documentElement.localName).toBe("urlset");
+    const locations = Array.from(xml.querySelectorAll("urlset > url > loc"), (loc) => loc.textContent?.trim());
+    const publishedPaths = ["/", "/about", "/projects", "/resume", "/contact", "/profile.json", "/projects.json", "/resume.json"];
+    expect(locations).toEqual(expect.arrayContaining(publishedPaths.map((path) => `https://acmeos.org${path}`)));
     expect(security).toContain("Contact: https://acmeos.org/contact");
   });
 });
